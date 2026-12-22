@@ -708,12 +708,39 @@ export default function PagosPage() {
         cy += rowH
       })
       const footRow = ["", "TOTALES", fmtP(totalProy), fmtP(totalPag), fmtP(totalSaldo), "", fmtP(totalMora)]
-      footRow.forEach((t, i) => {
-        const x = leftX + colW.slice(0, i).reduce((s, w) => s + w, 0)
-        drawCell(x, cy, colW[i], rowH, t, { bg: footBg, bold: true, align: i <= 1 ? "left" : i === 5 ? "center" : "right" })
-      })
-      yPos = cy + rowH
-      doc.save(filePrefix + "_" + socio.certificado_no + ".pdf")
+       footRow.forEach((t, i) => {
+         const x = leftX + colW.slice(0, i).reduce((s, w) => s + w, 0)
+         drawCell(x, cy, colW[i], rowH, t, { bg: footBg, bold: true, align: i <= 1 ? "left" : i === 5 ? "center" : "right" })
+       })
+       yPos = cy + rowH
+
+       const footerH = 16
+       const footerY = pageH - footerH
+       const footerBg = [24, 49, 88]
+       const footerGold = [226, 198, 101]
+       for (let page = 1; page <= doc.getNumberOfPages(); page++) {
+         doc.setPage(page)
+         doc.setFillColor(footerBg[0], footerBg[1], footerBg[2])
+         doc.rect(0, footerY, pageW, footerH, "F")
+         doc.setFillColor(footerGold[0], footerGold[1], footerGold[2])
+         doc.rect(0, footerY, pageW, 2, "F")
+         doc.setDrawColor(45, 72, 112)
+         for (let x = -pageH; x < pageW; x += 8) {
+           doc.line(x, footerY + footerH, x + footerH, footerY)
+         }
+         const globeX = pageW - 67
+         const globeY = footerY + 8.2
+         doc.setDrawColor(footerGold[0], footerGold[1], footerGold[2])
+         doc.setLineWidth(0.7)
+         doc.circle(globeX, globeY, 3.2, "S")
+         doc.ellipse(globeX, globeY, 1.5, 3.2, "S")
+         doc.line(globeX - 3.2, globeY, globeX + 3.2, globeY)
+         doc.setFont("helvetica", "normal")
+         doc.setFontSize(12)
+         doc.setTextColor(245, 245, 245)
+         doc.text("WWW.RUITOQUEGOLFCLUB.COM", pageW - 4, footerY + 10.2, { align: "right" })
+       }
+       doc.save(filePrefix + "_" + socio.certificado_no + ".pdf")
     } catch (e) { alert("Error al generar PDF: " + e) }
   }
 
