@@ -489,7 +489,7 @@ export default function PagosPage() {
     URL.revokeObjectURL(url)
   }
 
-  async function exportToPDF(socio: Socio) {
+  async function exportToPDF(socio: Socio, filePrefix = "comunicado_cartera") {
     try {
       const doc = new jsPDF({ format: "letter" })
       const plan = [...(planesPago[socio.id] || [])].sort((a, b) => a.periodo.localeCompare(b.periodo))
@@ -683,8 +683,12 @@ export default function PagosPage() {
         drawCell(x, cy, colW[i], rowH, t, { bg: footBg, bold: true, align: i <= 1 ? "left" : i === 5 ? "center" : "right" })
       })
       yPos = cy + rowH
-      doc.save("comunicado_cartera_" + socio.certificado_no + ".pdf")
+      doc.save(filePrefix + "_" + socio.certificado_no + ".pdf")
     } catch (e) { alert("Error al generar PDF: " + e) }
+  }
+
+  async function exportCuotaToPDF(socio: Socio) {
+    return exportToPDF(socio, "cuota")
   }
 
   return (
@@ -804,6 +808,12 @@ export default function PagosPage() {
                               className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded hover:bg-red-200"
                             >
                               MORA
+                            </button>
+                            <button
+                              onClick={(e) => { e.stopPropagation(); exportCuotaToPDF(socio) }}
+                              className="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded hover:bg-amber-200"
+                            >
+                              Cuota
                             </button>
                           </div>
                         ) : (
