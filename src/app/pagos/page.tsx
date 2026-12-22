@@ -803,7 +803,7 @@ export default function PagosPage() {
                               onClick={(e) => { e.stopPropagation(); exportToPDF(socio) }}
                               className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded hover:bg-red-200"
                             >
-                              PDF
+                              MORA
                             </button>
                           </div>
                         ) : (
