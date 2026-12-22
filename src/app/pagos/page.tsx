@@ -714,10 +714,12 @@ export default function PagosPage() {
        })
        yPos = cy + rowH
 
-       const footerH = 16
+       const footerH = 18
        const footerY = pageH - footerH
        const footerBg = [24, 49, 88]
        const footerGold = [226, 198, 101]
+       const footerText = "WWW.RUITOQUEGOLFCLUB.COM"
+       const footerTextRight = pageW - 8
        for (let page = 1; page <= doc.getNumberOfPages(); page++) {
          doc.setPage(page)
          doc.setFillColor(footerBg[0], footerBg[1], footerBg[2])
@@ -728,17 +730,17 @@ export default function PagosPage() {
          for (let x = -pageH; x < pageW; x += 8) {
            doc.line(x, footerY + footerH, x + footerH, footerY)
          }
-         const globeX = pageW - 67
-         const globeY = footerY + 8.2
+         doc.setFont("helvetica", "normal")
+         doc.setFontSize(11)
+         const globeX = footerTextRight - doc.getTextWidth(footerText) - 8
+         const globeY = footerY + footerH / 2 + 1
          doc.setDrawColor(footerGold[0], footerGold[1], footerGold[2])
          doc.setLineWidth(0.7)
          doc.circle(globeX, globeY, 3.2, "S")
          doc.ellipse(globeX, globeY, 1.5, 3.2, "S")
          doc.line(globeX - 3.2, globeY, globeX + 3.2, globeY)
-         doc.setFont("helvetica", "normal")
-         doc.setFontSize(12)
          doc.setTextColor(245, 245, 245)
-         doc.text("WWW.RUITOQUEGOLFCLUB.COM", pageW - 4, footerY + 10.2, { align: "right" })
+         doc.text(footerText, footerTextRight, footerY + footerH / 2 + 3.2, { align: "right" })
        }
        doc.save(filePrefix + "_" + socio.certificado_no + ".pdf")
     } catch (e) { alert("Error al generar PDF: " + e) }
