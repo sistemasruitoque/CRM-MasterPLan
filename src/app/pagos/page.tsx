@@ -491,6 +491,7 @@ export default function PagosPage() {
 
   async function exportToPDF(socio: Socio, filePrefix = "comunicado_cartera") {
     try {
+      const esCuota = filePrefix === "cuota"
       const doc = new jsPDF({ format: "letter" })
       const plan = [...(planesPago[socio.id] || [])].sort((a, b) => a.periodo.localeCompare(b.periodo))
       const hoy = new Date()
@@ -528,16 +529,23 @@ export default function PagosPage() {
       doc.text("Piedecuesta, " + fechaStr, margen, 40)
 
       doc.setFontSize(10)
-      doc.setFont("helvetica", "bold")
-      doc.text("Señor(a)", margen, 50)
-      doc.setFont("helvetica", "normal")
-      doc.setFontSize(10)
-      doc.text(socio.nombre, margen, 54)
-      doc.text("Código No. " + socio.certificado_no, margen, 58)
+       doc.setFont("helvetica", "bold")
+       doc.text(esCuota ? "Señor" : "Señor(a)", margen, 50)
+       doc.setFont("helvetica", "normal")
+       doc.setFontSize(10)
+       doc.text(socio.nombre, margen, 54)
+       doc.text("Código No. " + socio.certificado_no, margen, 58)
+       if (esCuota) doc.text("E.S.M.", margen, 62)
 
-      doc.setFontSize(10)
-      doc.setFont("helvetica", "bold")
-      doc.text("Asunto: Mora en plan de pagos contrato de vinculación Socio", margen, 73)
+       doc.setFontSize(10)
+       doc.setFont("helvetica", "bold")
+       doc.text(
+         esCuota
+           ? "Asunto: Información y estado de su plan de pagos – Aporte Social Ajustado."
+           : "Asunto: Mora en plan de pagos contrato de vinculación Socio",
+         margen,
+         esCuota ? 77 : 73
+       )
 
       const vencidas = plan.filter(p => {
         const saldo = p.monto_proyectado - p.monto_pagado
@@ -556,37 +564,59 @@ export default function PagosPage() {
       }
       const diasMora = maxDias
 
-      const saludo = "Reciba un cordial saludo."
-      const body1 = "Con el propósito de mantener actualizada la información de su contrato de vinculación como Socio a la CORPORACIÓN RUITOQUE GOLF CLUB y acompañarlo en el cumplimiento de los compromisos adquiridos con el Club, nos permitimos informarle que, a la fecha, su contrato de vinculación registra saldo vencido:"
-      doc.setFont("helvetica", "normal")
-      doc.setFontSize(10)
-      doc.text(saludo, margen, 87, { align: "justify" as any, maxWidth: pageW - margen * 2 })
-      let yPos = doc.splitTextToSize(saludo, pageW - margen * 2).length * 5 + 90
-      doc.text(body1, margen, yPos, { align: "justify" as any, maxWidth: pageW - margen * 2 })
-      yPos = doc.splitTextToSize(body1, pageW - margen * 2).length * 5 + yPos + 3
+       const saludo = esCuota ? "Estimado(a) Socio(a):" : "Reciba un cordial saludo."
+       const body1 = esCuota
+         ? "Con el propósito de mantenerlo informado sobre el estado de su Contrato de Vinculación como Socio de la Corporación Ruitoque Golf Club, nos permitimos compartirle el estado actual de su plan de pagos del Aporte Social Ajustado, con el fin de recordarle los compromisos pendientes y las fechas previstas para su cumplimiento."
+         : "Con el propósito de mantener actualizada la información de su contrato de vinculación como Socio a la CORPORACIÓN RUITOQUE GOLF CLUB y acompañarlo en el cumplimiento de los compromisos adquiridos con el Club, nos permitimos informarle que, a la fecha, su contrato de vinculación registra saldo vencido:"
+       doc.setFont("helvetica", "normal")
+       doc.setFontSize(10)
+       const inicioTexto = esCuota ? 91 : 87
+       doc.text(saludo, margen, inicioTexto, { align: "justify" as any, maxWidth: pageW - margen * 2 })
+       let yPos = doc.splitTextToSize(saludo, pageW - margen * 2).length * 5 + inicioTexto + 3
+       doc.text(body1, margen, yPos, { align: "justify" as any, maxWidth: pageW - margen * 2 })
+       yPos = doc.splitTextToSize(body1, pageW - margen * 2).length * 5 + yPos + 3
 
-      const bulletX = margen + 5
-      doc.setFont("helvetica", "normal")
-      doc.text("• Saldo vencido: " + fmtP(saldoVencido), bulletX, yPos)
-      yPos += 6
-
-      doc.text("• Días de mora: " + String(diasMora) + " días", bulletX, yPos)
-      yPos += 6
-
-      doc.text("• Intereses: " + fmtP(totalInteres), bulletX, yPos)
-      yPos += 8
-
-      const body2 = "En el marco del plan de pagos suscrito en el contrato de vinculación, le recordamos que, conforme a las condiciones de este, los retrasos o incumplimientos en las fechas pactadas darán lugar a la liquidación de intereses sobre los saldos en mora, a una tasa equivalente a IBR + 400 puntos básicos E.A."
-      doc.text(body2, margen, yPos, { align: "justify" as any, maxWidth: pageW - margen * 2 })
-      yPos += doc.splitTextToSize(body2, pageW - margen * 2).length * 5 + 3
-
-      const body3 = "Agradecemos su atención a este compromiso y lo invitamos a realizar los pagos correspondientes dentro de las fechas establecidas, contribuyendo así a mantener su cuenta al día y evitar la terminación del Contrato de Vinculación a la CORPORACIÓN RUITOQUE GOLF CLUB, de conformidad con la Cláusula Sexta – Causales de terminación: \"(…) Por el no pago del Aporte Social Ajustado\"."
-      doc.text(body3, margen, yPos, { align: "justify" as any, maxWidth: pageW - margen * 2 })
-      yPos += doc.splitTextToSize(body3, pageW - margen * 2).length * 5 + 3
-
-      const body4 = "Nuestro interés es seguir acompañándolo y brindándole el mejor servicio. Por ello, en caso de requerir información adicional, estaremos atentos a atenderle."
-      doc.text(body4, margen, yPos, { align: "justify" as any, maxWidth: pageW - margen * 2 })
-      yPos += doc.splitTextToSize(body4, pageW - margen * 2).length * 5 + 3
+       const bulletX = margen + 5
+       doc.setFont("helvetica", "normal")
+       if (esCuota) {
+         const saldoRestante = plan.reduce((s, p) => s + Math.max(p.monto_proyectado - p.monto_pagado, 0), 0)
+         const proximaCuota = plan.find(p => p.monto_proyectado - p.monto_pagado > 0 && p.estado !== "exonerado")
+         const valorProxima = proximaCuota ? Math.max(proximaCuota.monto_proyectado - proximaCuota.monto_pagado, 0) : 0
+         const fechaProxima = proximaCuota?.fecha_vencimiento
+           ? new Date(proximaCuota.fecha_vencimiento + "T00:00:00").toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric" })
+           : "Por definir"
+         const body2 = "A la fecha, su plan de pagos registra la siguiente información:"
+         doc.text(body2, margen, yPos, { align: "justify" as any, maxWidth: pageW - margen * 2 })
+         yPos += doc.splitTextToSize(body2, pageW - margen * 2).length * 5 + 3
+         doc.text("• Saldo restante del plan de pagos: " + fmtP(saldoRestante), bulletX, yPos)
+         yPos += 6
+         doc.text("• Valor de la próxima cuota: " + fmtP(valorProxima), bulletX, yPos)
+         yPos += 6
+         doc.text("• Fecha programada de pago: " + fechaProxima + ".", bulletX, yPos)
+         yPos += 8
+         const body3 = "Le compartimos esta información como un recordatorio para facilitar el seguimiento de sus compromisos y permitirle tener presente la próxima fecha de pago."
+         doc.text(body3, margen, yPos, { align: "justify" as any, maxWidth: pageW - margen * 2 })
+         yPos += doc.splitTextToSize(body3, pageW - margen * 2).length * 5 + 3
+         const body4 = "Agradecemos su atención y confianza en la Corporación. Si requiere alguna aclaración sobre su plan de pagos, nuestro equipo de cartera estará atento a brindarle la información correspondiente."
+         doc.text(body4, margen, yPos, { align: "justify" as any, maxWidth: pageW - margen * 2 })
+         yPos += doc.splitTextToSize(body4, pageW - margen * 2).length * 5 + 3
+       } else {
+         doc.text("• Saldo vencido: " + fmtP(saldoVencido), bulletX, yPos)
+         yPos += 6
+         doc.text("• Días de mora: " + String(diasMora) + " días", bulletX, yPos)
+         yPos += 6
+         doc.text("• Intereses: " + fmtP(totalInteres), bulletX, yPos)
+         yPos += 8
+         const body2 = "En el marco del plan de pagos suscrito en el contrato de vinculación, le recordamos que, conforme a las condiciones de este, los retrasos o incumplimientos en las fechas pactadas darán lugar a la liquidación de intereses sobre los saldos en mora, a una tasa equivalente a IBR + 400 puntos básicos E.A."
+         doc.text(body2, margen, yPos, { align: "justify" as any, maxWidth: pageW - margen * 2 })
+         yPos += doc.splitTextToSize(body2, pageW - margen * 2).length * 5 + 3
+         const body3 = "Agradecemos su atención a este compromiso y lo invitamos a realizar los pagos correspondientes dentro de las fechas establecidas, contribuyendo así a mantener su cuenta al día y evitar la terminación del Contrato de Vinculación a la CORPORACIÓN RUITOQUE GOLF CLUB, de conformidad con la Cláusula Sexta – Causales de terminación: \"(…) Por el no pago del Aporte Social Ajustado\"."
+         doc.text(body3, margen, yPos, { align: "justify" as any, maxWidth: pageW - margen * 2 })
+         yPos += doc.splitTextToSize(body3, pageW - margen * 2).length * 5 + 3
+         const body4 = "Nuestro interés es seguir acompañándolo y brindándole el mejor servicio. Por ello, en caso de requerir información adicional, estaremos atentos a atenderle."
+         doc.text(body4, margen, yPos, { align: "justify" as any, maxWidth: pageW - margen * 2 })
+         yPos += doc.splitTextToSize(body4, pageW - margen * 2).length * 5 + 3
+       }
 
       const pageH = doc.internal.pageSize.height
       function addPageIfNeeded(y: number, needed: number) {
@@ -594,7 +624,7 @@ export default function PagosPage() {
         return y
       }
 
-      doc.text("Agradecemos su atención y gestión.", margen, yPos)
+       doc.text(esCuota ? "Agradeciendo la atención prestada," : "Agradecemos su atención y gestión.", margen, yPos)
       yPos += 12
 
       doc.text("Cordialmente,", margen, yPos)
