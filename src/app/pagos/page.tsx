@@ -726,10 +726,6 @@ export default function PagosPage() {
          doc.rect(0, footerY, pageW, footerH, "F")
          doc.setFillColor(footerGold[0], footerGold[1], footerGold[2])
          doc.rect(0, footerY, pageW, 2, "F")
-         doc.setDrawColor(45, 72, 112)
-         for (let x = -pageH; x < pageW; x += 8) {
-           doc.line(x, footerY + footerH, x + footerH, footerY)
-         }
          doc.setFont("helvetica", "normal")
          doc.setFontSize(11)
          const globeX = footerTextRight - doc.getTextWidth(footerText) - 8
